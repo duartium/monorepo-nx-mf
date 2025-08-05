@@ -1,0 +1,50 @@
+import {
+  Dispatch,
+  FC,
+  SetStateAction,
+  createContext,
+  useContext,
+  useState,
+} from 'react';
+
+interface Character {
+  id: number;
+  name: string;
+  species: string;
+  image: string;
+}
+
+interface CharactersContextProps {
+  characters: Character[];
+  setCharacters: Dispatch<SetStateAction<Character[]>>;
+}
+
+const CharactersContext = createContext<CharactersContextProps | undefined>(
+  undefined
+);
+
+interface CharactersProviderProps {
+  children: React.ReactNode;
+}
+
+export const CharactersProvider: FC<CharactersProviderProps> = ({
+  children,
+}: CharactersProviderProps) => {
+  const [characters, setCharacters] = useState<Character[]>([]);
+
+  return (
+    <CharactersContext.Provider value={{ characters, setCharacters }}>
+      {children}
+    </CharactersContext.Provider>
+  );
+};
+
+export const useCharactersContext = (): CharactersContextProps => {
+  const context = useContext(CharactersContext);
+  if (!context) {
+    throw new Error(
+      'useCharacterContext must be used within a CharactersProvider'
+    );
+  }
+  return context;
+};
